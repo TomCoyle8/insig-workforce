@@ -22,6 +22,7 @@ Accounts and data live in Supabase. Row Level Security limits each person to the
 - `dev/` – the source and the build scripts (see `dev/README.md`)
 - `supabase/schema.sql` – tables, access rules and helper functions
 - `supabase/staff-admin.ts` – Edge Function that creates, resets and removes team logins
+- `supabase/push.sql`, `supabase/push.ts` – phone and computer notifications: devices that turned them on, a trigger that sends each new alert or chat message, and the Edge Function that encrypts and sends them (deployed with Verify JWT off)
 - `supabase/platform-admin.sql`, `supabase/platform-admin.ts` – the site owner's admin: its tables, overview query and Edge Function (deployed with Verify JWT off; it checks its own login and limits wrong tries)
 - `hq-guazmayv2k/` – the site owner's admin page. Nothing links to it and search engines are told not to list it. The login is checked by the platform-admin function; only a password hash is stored, in Supabase, never in this repo.
 
@@ -31,6 +32,13 @@ The app has a phone layout with a bottom tab bar. To add it to the home screen:
 
 - **iPhone (Safari):** Share → *Add to Home Screen*
 - **Android (Chrome):** menu → *Add to Home screen* or *Install app*
+
+## Notifications
+
+Everyone can turn on notifications from the bell menu (**Phone notifications**). They get the same alerts as the bell: requests and answers, shifts they are given or that change, open shifts, call-outs, new orders and equipment problems, and optionally team chat. Each device is set up on its own, and signing out turns it off on that device.
+
+- **Android and computers:** works in Chrome, Edge and Firefox, and Safari on a Mac.
+- **iPhone and iPad:** add the app to the Home Screen first (iOS 16.4 or newer), open it from there, then turn notifications on.
 
 ## Install as a desktop app
 

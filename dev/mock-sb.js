@@ -43,6 +43,18 @@
 
   const STAFF = '@staff.insig.example.com';
   const fns = {
+    // stand-in for the push function: remembers which endpoints are "on" and logs every call
+    push(b) {
+      (window.__pushCalls = window.__pushCalls || []).push(b);
+      db.push = db.push || {};
+      if (b.action === 'key') return { key: 'BOr8yZ0sH0d7mKk5p0b2Wm0x9U5v8D0bH9ZQ3o3Qn6m8yXkq6c8m7xWZ0Jw2s1D7x2nW9g5k8q1b4m6c2v0z3y8' };
+      if (b.action === 'subscribe') { db.push[b.sub.endpoint] = b.types; save(); return { ok: true, types: b.types }; }
+      if (b.action === 'status') return { on: !!db.push[b.endpoint], types: db.push[b.endpoint] || null };
+      if (b.action === 'prefs') { db.push[b.endpoint] = b.types; save(); return { ok: true }; }
+      if (b.action === 'unsubscribe') { delete db.push[b.endpoint]; save(); return { ok: true }; }
+      if (b.action === 'test') return db.push[b.endpoint] ? { ok: true } : { error: 'Notifications are not on for this device.' };
+      return { error: 'Unknown action.' };
+    },
     'staff-admin'(b) {
       const m = db.members.find(x => x.user_id === db.session.user.id && x.biz_id === b.biz);
       if (!m || m.role === 'employee') return { error: 'Only owners and managers can manage logins.' };

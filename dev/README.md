@@ -15,7 +15,7 @@ The files at the top of the repo are the built site: the home page, and the app 
 Run these from a working folder that holds `index-source.html` and the scripts.
 
 1. `python build_site.py index-source.html site/index.html`
-2. `python mobile_patch.py site/index.html`
+2. `python mobile_patch.py site/index.html`, then `python push_patch.py site/index.html` (notifications)
 3. Precompile: start `python save_server.py . 5179` and open `http://localhost:5179/` in a browser. In the browser console:
    - Load Babel 7.23.5 into the page.
    - Compile the `text/babel` script from `site/index.html` with `{ presets: ['react'], comments: false, compact: true, minified: true }`.
