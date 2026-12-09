@@ -14,9 +14,18 @@ Accounts and data live in Supabase. Row Level Security limits each person to the
 
 ## Files
 
-- `index.html` – the whole app (React, Tailwind and Lucide from CDNs)
+- `index.html`, `app.js`, `app.css` – the app, precompiled so it opens fast on phones
+- `sw.js` – keeps the app's files on the device so it opens quickly next time (logins and business data are never cached)
+- `dev/` – the source and the build scripts (see `dev/README.md`)
 - `supabase/schema.sql` – tables, access rules and helper functions
 - `supabase/staff-admin.ts` – Edge Function that creates, resets and removes team logins
+
+## On phones
+
+The app has a phone layout with a bottom tab bar. To add it to the home screen:
+
+- **iPhone (Safari):** Share → *Add to Home Screen*
+- **Android (Chrome):** menu → *Add to Home screen* or *Install app*
 
 ## Install as a desktop app
 

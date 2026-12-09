@@ -1,0 +1,69 @@
+"""Turn site/index.html + build/ (precompiled app.js, app.css, icons) into dist/ for GitHub Pages.
+Usage (from insig/): python finalize.py [--test]
+--test writes test-dist/ that uses the local mock server and no captcha."""
+import sys, os, re, shutil, hashlib, json
+test = '--test' in sys.argv
+src = open('site/index.html', encoding='utf-8').read()
+app = open('build/app.js', encoding='utf-8').read()
+css = open('build/app.css', encoding='utf-8').read()
+out = 'test-dist' if test else 'dist'
+shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
+
+def cut(s, a, b, new=''):
+    i = s.index(a); j = s.index(b, i) + len(b); return s[:i] + new + s[j:]
+
+h = src
+# styles: drop the in-browser Tailwind compiler, use the saved CSS
+h = h.replace('<script src="https://cdn.tailwindcss.com/3.4.17"></script>\n', '')
+h = cut(h, '<script>\ntailwind.config', '</script>\n')
+ver = hashlib.sha1((app + css).encode()).hexdigest()[:10]
+h = cut(h, '<style type="text/tailwindcss">', '</style>\n', f'<link rel="stylesheet" href="app.css?v={ver}">\n')
+# fonts: don't block the first paint
+h = re.sub(r'<link rel="stylesheet" href="(https://fonts\.googleapis\.com/css2[^"]+)">',
+           r'<link rel="preload" as="style" href="\1"><link rel="stylesheet" href="\1" media="print" onload="this.media=&quot;all&quot;">', h)
+h = h.replace('<link rel="apple-touch-icon" href="icon-192.png">', '<link rel="apple-touch-icon" href="apple-touch-icon.png">')
+# scripts: drop Babel, load the precompiled app
+h = h.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>\n', '')
+h = cut(h, '<script type="text/babel" data-presets="react">', '</script>',
+        f'<script src="app.js?v={ver}"></script>\n<script>if (\'serviceWorker\' in navigator && location.protocol === \'https:\') addEventListener(\'load\', () => navigator.serviceWorker.register(\'sw.js\'));</script>')
+assert 'babel' not in h.lower() and 'text/tailwindcss' not in h and 'cdn.tailwindcss' not in h
+
+if test:
+    h = h.replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>', '<script src="../test/mock-sb.js"></script>')
+    h = h.replace('<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>', '')
+    app = re.sub(r'TURNSTILE_SITEKEY="[^"]*"', 'TURNSTILE_SITEKEY=""', app)
+
+open(f'{out}/index.html', 'w', encoding='utf-8').write(h)
+open(f'{out}/app.js', 'w', encoding='utf-8').write(app)
+open(f'{out}/app.css', 'w', encoding='utf-8').write(css)
+for f in ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png']:
+    shutil.copy(f'build/{f}', f'{out}/{f}')
+shutil.copy('site/icon.svg', f'{out}/icon.svg')
+m = json.load(open('site/manifest.webmanifest', encoding='utf-8'))
+m['icons'] = [
+    {'src': 'icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
+    {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
+    {'src': 'icon-maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'},
+    {'src': 'icon.svg', 'sizes': 'any', 'type': 'image/svg+xml', 'purpose': 'any'},
+]
+m['orientation'] = 'portrait'
+m['id'] = './'
+json.dump(m, open(f'{out}/manifest.webmanifest', 'w', encoding='utf-8'), indent=2)
+open(f'{out}/sw.js', 'w', encoding='utf-8').write('''/* Keeps the app's files on the phone so it opens fast. Never caches logins or business data. */
+const V = 'insig-%s';
+const CDN = ['cdnjs.cloudflare.com', 'unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const r = e.request; if (r.method !== 'GET') return;
+  const u = new URL(r.url);
+  if (r.mode === 'navigate') {
+    e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(V).then(x => x.put('./', c)); return res; }).catch(() => caches.match('./')));
+    return;
+  }
+  if (u.origin === location.origin || CDN.includes(u.hostname)) {
+    e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => { if (res.ok || res.type === 'opaque') { const c = res.clone(); caches.open(V).then(x => x.put(r, c)); } return res; })));
+  }
+});
+''' % ver)
+print(out, ver, {f: os.path.getsize(f'{out}/{f}') for f in os.listdir(out)})
