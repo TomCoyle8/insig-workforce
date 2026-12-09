@@ -25,3 +25,7 @@ Run these from a working folder that holds `index-source.html` and the scripts.
 5. `python finalize.py`, then copy `dist/*` to the top of the repo.
 
 To change only the home page, edit `home/index.html` and copy it to the top of the repo as `index.html`.
+
+## Admin page
+
+`hq-guazmayv2k/index.html` at the top of the repo is plain HTML with no build step. To change the admin password, run `python make_admin_hash.py <username>`, then run the SQL it prints in the Supabase SQL editor. Don't commit that SQL.

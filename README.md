@@ -22,6 +22,8 @@ Accounts and data live in Supabase. Row Level Security limits each person to the
 - `dev/` – the source and the build scripts (see `dev/README.md`)
 - `supabase/schema.sql` – tables, access rules and helper functions
 - `supabase/staff-admin.ts` – Edge Function that creates, resets and removes team logins
+- `supabase/platform-admin.sql`, `supabase/platform-admin.ts` – the site owner's admin: its tables, overview query and Edge Function (deployed with Verify JWT off; it checks its own login and limits wrong tries)
+- `hq-guazmayv2k/` – the site owner's admin page. Nothing links to it and search engines are told not to list it. The login is checked by the platform-admin function; only a password hash is stored, in Supabase, never in this repo.
 
 ## On phones
 
