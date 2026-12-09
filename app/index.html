@@ -29,5 +29,22 @@
 
 <script src="app.js?v=c55124963a"></script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js'));</script>
+<script>(function () {
+  var el = document.querySelector('script[src^="app.js?v="]'), mine = el ? el.getAttribute('src') : '', last = 0, shown = false;
+  function check() {
+    if (shown || Date.now() - last < 60000) return; last = Date.now();
+    fetch('./?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var m = t.match(/app\.js\?v=[a-z0-9]+/); if (!m || !mine || m[0] === mine) return;
+      if (document.visibilityState === 'hidden') { location.reload(); return; }
+      shown = true; var b = document.createElement('div'); b.setAttribute('role', 'status');
+      b.style.cssText = 'position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:12px;background:#101828;color:#fff;font:500 14px/1.3 Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(16,24,40,.25);max-width:calc(100vw - 24px)';
+      b.innerHTML = '<span>A new version of the app is ready.</span>';
+      var k = document.createElement('button'); k.textContent = 'Reload'; k.style.cssText = 'border:0;border-radius:8px;padding:8px 14px;background:#fff;color:#101828;font:600 14px Inter,system-ui,sans-serif;cursor:pointer';
+      k.onclick = function () { location.reload(); }; b.appendChild(k); document.body.appendChild(b);
+    }).catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
+  setInterval(check, 5 * 60000);
+})();</script>
 </body>
 </html>
