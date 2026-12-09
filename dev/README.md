@@ -1,11 +1,12 @@
 # Building the app
 
-The files at the top of the repo are the built app. This folder has what they are built from.
+The files at the top of the repo are the built site: the home page, and the app in `app/`. This folder has what they are built from.
 
 - `index-source.html` – the app source (React with JSX, Tailwind classes)
 - `build_site.py` – switches the source to Supabase logins and data: `python build_site.py index-source.html site/index.html`
 - `mobile_patch.py` – phone layout (bottom tab bar, day-by-day schedule, stock cards, safe areas): `python mobile_patch.py site/index.html`
-- `finalize.py` – makes `dist/` from `site/index.html` plus the precompiled `build/app.js` and `build/app.css`
+- `home/index.html` – the home page (plain HTML and CSS, no build step)
+- `finalize.py` – makes `dist/` (the home page at the top, the app in `dist/app/`) from `home/index.html`, `site/index.html` and the precompiled `build/app.js` and `build/app.css`
 - `save_server.py` – local helper used for precompiling: `python save_server.py <folder> 5179`
 - `mock-sb.js`, `make_test.py` – an offline stand-in for Supabase, for testing on localhost without the captcha
 
@@ -22,3 +23,5 @@ Run these from a working folder that holds `index-source.html` and the scripts.
    - For the styles: load a test page that still uses the Tailwind CDN, add every class name from the source to a hidden element, then `PUT` the generated Tailwind `<style>` to `/__save/app.css`.
 4. Copy `icon-*.png` and `apple-touch-icon.png` into `build/`. The ones already at the top of this repo are fine.
 5. `python finalize.py`, then copy `dist/*` to the top of the repo.
+
+To change only the home page, edit `home/index.html` and copy it to the top of the repo as `index.html`.

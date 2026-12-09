@@ -6,8 +6,9 @@ test = '--test' in sys.argv
 src = open('site/index.html', encoding='utf-8').read()
 app = open('build/app.js', encoding='utf-8').read()
 css = open('build/app.css', encoding='utf-8').read()
-out = 'test-dist' if test else 'dist'
-shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
+root = 'test-dist' if test else 'dist'
+shutil.rmtree(root, ignore_errors=True)
+out = f'{root}/app'; os.makedirs(out)
 
 def cut(s, a, b, new=''):
     i = s.index(a); j = s.index(b, i) + len(b); return s[:i] + new + s[j:]
@@ -29,7 +30,7 @@ h = cut(h, '<script type="text/babel" data-presets="react">', '</script>',
 assert 'babel' not in h.lower() and 'text/tailwindcss' not in h and 'cdn.tailwindcss' not in h
 
 if test:
-    h = h.replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>', '<script src="../test/mock-sb.js"></script>')
+    h = h.replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>', '<script src="../../test/mock-sb.js"></script>')
     h = h.replace('<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>', '')
     app = re.sub(r'TURNSTILE_SITEKEY="[^"]*"', 'TURNSTILE_SITEKEY=""', app)
 
@@ -66,4 +67,8 @@ self.addEventListener('fetch', e => {
   }
 });
 ''' % ver)
-print(out, ver, {f: os.path.getsize(f'{out}/{f}') for f in os.listdir(out)})
+# the home page about the product sits at the main address; the app lives in app/
+shutil.copy('home/index.html', f'{root}/index.html')
+# replaces the service worker the app used to register at the main address, then removes itself
+open(f'{root}/sw.js', 'w', encoding='utf-8').write("self.addEventListener('install', () => self.skipWaiting());\nself.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).then(() => self.registration.unregister())));\n")
+print(root, ver, {f: os.path.getsize(f'{out}/{f}') for f in os.listdir(out)})

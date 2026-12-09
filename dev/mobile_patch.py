@@ -34,6 +34,10 @@ rep('  .tour-hl {', '''  /* phones */
   @media (hover: none) { .hover\\:-translate-y-px:hover { transform: none; } }
   .tour-hl {''')
 
+# ---------- home page links can open a login tab: app/?start=signup or ?start=staff ----------
+rep("const [authTab, setAuthTab] = useState('signin');",
+    "const [authTab, setAuthTab] = useState(() => { const v = new URLSearchParams(location.search).get('start'); return v === 'signup' || v === 'staff' ? v : 'signin'; });")
+
 # ---------- icons ----------
 rep("DollarSign = ic('DollarSign')", "DollarSign = ic('Euro', 'DollarSign')")
 rep("const Search = ic('Search'),",
