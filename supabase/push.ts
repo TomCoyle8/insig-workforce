@@ -10,7 +10,7 @@ const cors = {
 };
 const SUBJECT = 'https://tomcoyle8.github.io/insig-workforce/';
 const TYPES = ['requests', 'shifts', 'callouts', 'orders', 'ops', 'chat'];
-const KIND_TYPE: Record<string, string> = { request: 'requests', shift: 'shifts', staff: 'callouts', order: 'orders', ops: 'ops', training: 'requests' };
+const KIND_TYPE: Record<string, string> = { request: 'requests', shift: 'shifts', staff: 'callouts', order: 'orders', ops: 'ops', training: 'requests', post: 'chat', kudos: 'chat', cert: 'requests' };
 // only real push services, so this function can't be used to send requests anywhere else
 const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^android\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /^push\.services\.mozilla\.com$/, /(^|\.)push\.apple\.com$/, /(^|\.)notify\.windows\.com$/];
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -129,7 +129,7 @@ Deno.serve(async req => {
       const results = await Promise.all((subs || []).map(s => {
         // same screens the app opens when the alert is tapped in the bell menu
         const k = d.kind, emp = role.get(s.user_id) === 'employee';
-        const view = coll === 'messages' ? 'chat' : k === 'training' ? 'training' : k === 'order' ? 'orders' : emp ? 'schedule' : ['staff', 'request', 'shift'].includes(k) ? 'team' : ['stock', 'ops'].includes(k) ? 'ops' : 'command';
+        const view = coll === 'messages' || k === 'post' ? 'chat' : k === 'training' ? 'training' : k === 'kudos' ? (emp ? 'me' : 'team') : k === 'cert' ? (emp ? 'me' : 'reports') : k === 'order' ? 'orders' : emp ? 'schedule' : ['staff', 'request', 'shift'].includes(k) ? 'team' : ['stock', 'ops'].includes(k) ? 'ops' : 'command';
         const msg = coll === 'messages'
           ? { title: `${staff.get(d.by)?.name || 'Someone'} in #${d.ch || 'chat'}`, body: text, tag: `chat-${biz}-${d.ch}`, url: '#' + view }
           : { title: locName ? `${bizName} · ${locName}` : bizName, body: text, tag: id, url: '#' + view };

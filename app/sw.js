@@ -1,5 +1,5 @@
 /* Keeps the app's files on the phone so it opens fast. Never caches logins or business data. */
-const V = 'insig-84b5a015c5';
+const V = 'insig-c95ee34f29';
 const CDN = ['cdnjs.cloudflare.com', 'unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));

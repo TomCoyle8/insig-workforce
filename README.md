@@ -24,12 +24,24 @@ Accounts and data live in Supabase. Row Level Security limits each person to the
 - `supabase/staff-admin.ts` – Edge Function that creates, resets and removes team logins
 - `supabase/push.sql`, `supabase/push.ts` – phone and computer notifications: devices that turned them on, a trigger that sends each new alert or chat message, and the Edge Function that encrypts and sends them (deployed with Verify JWT off)
 - `supabase/training.sql` – Training: lets employees save their own progress (only managers can sign off practical checks) and adds the `training` storage bucket for pictures in programs. Run once after `schema.sql`.
+- `supabase/extras.sql` – lets employees save their own timesheets, availability, shout-outs, "I've read this" receipts and check logs (and nothing of anyone else's). Run once after `training.sql`.
 - `supabase/platform-admin.sql`, `supabase/platform-admin.ts` – the site owner's admin: its tables, overview query and Edge Function (deployed with Verify JWT off; it checks its own login and limits wrong tries)
 - `hq-guazmayv2k/` – the site owner's admin page. Nothing links to it and search engines are told not to list it. The login is checked by the platform-admin function; only a password hash is stored, in Supabase, never in this repo.
 
 ## Training
 
 Managers build training programs in the app (Training tab): pages made of headings, text, pictures, videos, tips, numbered steps, links, and checks such as multiple choice, true or false, written answers, "I've read this" with a typed name, and practical sign-offs. Start from a template or blank, choose who it's for (everyone, by role, or picked people, per location), set a due date and pass mark, then publish. Staff get an alert, work through it on their phone, and managers see who has finished, scores, written answers and sign-offs waiting.
+
+## Reports, payroll and the rest
+
+- **Reports** tab (managers): sales and staffing (type in or paste daily sales, labour cost as a share of sales, and a staffing guide for the next 7 days from your labour target), payroll (hours from clock-ins with breaks, overtime after a set number of hours a week, CSV export, missed clock-out warnings, and branded payslips), compliance (equipment and checklist logs, incidents, certificates with expiry alerts 30 days ahead, CSV) and every location side by side.
+- **Payslips**: from the payroll table. They carry the .INSIG Workforce branding and watermark with your company logo; you type in PAYE, USC, PRSI and any other deduction from your payroll software (the app doesn't work out tax), then print or save as PDF.
+- **Shift swaps**: staff ask for cover, teammates who are free offer, a manager approves and the shift moves.
+- **Availability**: staff set the days and hours they can work; scheduling warns when a shift clashes.
+- **Shout-outs**: anyone can thank a teammate; a monthly leaderboard counts shout-outs and on-time shifts.
+- **Announcements** in Team Chat with "I've read this" receipts and reminders to those who haven't.
+- **Order texts**: text, WhatsApp or ring the customer from an order (uses your phone's own apps).
+- **Onboarding**: a "New starter paperwork" Training template.
 
 ## On phones
 

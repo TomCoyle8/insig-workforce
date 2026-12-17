@@ -111,9 +111,9 @@ function TrText({ text, className = '' }) {
   const paras = String(text || '').split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
   return (
     <div className={`space-y-3 ${className}`}>
-      {paras.map((p, i) => { const lines = p.split('\n');
-        if (lines.every(l => /^\s*[-•*]\s+/.test(l))) return <ul key={i} className="list-disc pl-5 space-y-1.5">{lines.map((l, j) => <li key={j}><TrInline s={l.replace(/^\s*[-•*]\s+/, '')} /></li>)}</ul>;
-        return <p key={i}>{lines.map((l, j) => <React.Fragment key={j}>{j > 0 && <br />}<TrInline s={l} /></React.Fragment>)}</p>; })}
+      {paras.flatMap((p, i) => { const groups = []; p.split('\n').forEach(l => { const li = /^\s*[-•*]\s+/.test(l); const g = groups[groups.length - 1]; if (g && g.li === li) g.lines.push(l); else groups.push({ li, lines: [l] }); });
+        return groups.map((g, k) => g.li ? <ul key={i + '-' + k} className="list-disc pl-5 space-y-1.5">{g.lines.map((l, j) => <li key={j}><TrInline s={l.replace(/^\s*[-•*]\s+/, '')} /></li>)}</ul>
+          : <p key={i + '-' + k}>{g.lines.map((l, j) => <React.Fragment key={j}>{j > 0 && <br />}<TrInline s={l} /></React.Fragment>)}</p>); })}
     </div>
   );
 }
@@ -558,7 +558,7 @@ function TrBuilder({ initial, onClose }) {
           <div className="card p-4 sm:p-5 space-y-2.5">
             {live && <button className="btn btn-ghost w-full" onClick={() => { actions.publishCourse(d.id, false); setD(x => ({ ...x, status: 'draft' })); skip.current = true; }}>Move back to draft</button>}
             <button className="btn btn-ghost w-full" onClick={() => { const c = { ...structuredClone(latest.current), id: uid('co'), title: `${latest.current.title || 'Untitled'} (copy)`, status: 'draft', firstPublishedAt: null, publishedAt: null, notified: [], version: 0 }; actions.saveCourse(c); toast('Copy made. It’s in your drafts.'); }}><Copy size={15} />Make a copy</button>
-            <ConfirmButton label={<><Trash size={15} />Delete program</>} confirmLabel="Delete it and everyone’s progress" className="btn btn-danger w-full" onConfirm={() => { dirty.current = false; actions.deleteCourse(d.id); onClose(); }} />
+            <ConfirmButton label="Delete program" confirmLabel="Delete it and everyone’s progress" className="btn btn-danger w-full" onConfirm={() => { dirty.current = false; actions.deleteCourse(d.id); onClose(); }} />
           </div>
         </aside>
       </div>
@@ -613,7 +613,7 @@ function TrResults({ co, onClose, onEdit }) {
                   </div>
                 ); })}
                 {shorts.map(b => <div key={b.id} className="p-3 rounded-xl border border-line"><div className="text-[12.5px] font-semibold text-muted">{b.q}</div><div className="text-[14px] text-ink mt-1 whitespace-pre-wrap">{(p.answers && p.answers[b.id]) || <span className="text-faint">No answer yet</span>}</div></div>)}
-                <div className="flex justify-end"><ConfirmButton label={<><RotateCcw size={14} />Make them start again</>} confirmLabel="Clear their progress" className="btn btn-ghost btn-sm" onConfirm={() => actions.resetTraining(p.id)} /></div>
+                <div className="flex justify-end"><ConfirmButton icon={RotateCcw} label="Make them start again" confirmLabel="Clear their progress" className="btn btn-ghost btn-sm" onConfirm={() => actions.resetTraining(p.id)} /></div>
               </div>}
             </div>
           ); })}
