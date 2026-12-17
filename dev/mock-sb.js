@@ -76,6 +76,11 @@
   };
 
   const client = {
+    // stand-in for Supabase Storage: keeps uploads as data URLs in memory
+    storage: { from: bucket => ({
+      async upload(path, blob) { window.__uploads = window.__uploads || {}; const url = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); }); window.__uploads[bucket + '/' + path] = url; return { data: { path }, error: null }; },
+      getPublicUrl(path) { return { data: { publicUrl: (window.__uploads || {})[bucket + '/' + path] || '' } }; },
+    }) },
     auth: {
       async getSession() { return { data: { session: db.session } }; },
       onAuthStateChange(cb) { listeners.push(cb); return { data: { subscription: { unsubscribe() { const i = listeners.indexOf(cb); if (i >= 0) listeners.splice(i, 1); } } } }; },

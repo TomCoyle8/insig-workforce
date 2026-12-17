@@ -23,8 +23,13 @@ Accounts and data live in Supabase. Row Level Security limits each person to the
 - `supabase/schema.sql` – tables, access rules and helper functions
 - `supabase/staff-admin.ts` – Edge Function that creates, resets and removes team logins
 - `supabase/push.sql`, `supabase/push.ts` – phone and computer notifications: devices that turned them on, a trigger that sends each new alert or chat message, and the Edge Function that encrypts and sends them (deployed with Verify JWT off)
+- `supabase/training.sql` – Training: lets employees save their own progress (only managers can sign off practical checks) and adds the `training` storage bucket for pictures in programs. Run once after `schema.sql`.
 - `supabase/platform-admin.sql`, `supabase/platform-admin.ts` – the site owner's admin: its tables, overview query and Edge Function (deployed with Verify JWT off; it checks its own login and limits wrong tries)
 - `hq-guazmayv2k/` – the site owner's admin page. Nothing links to it and search engines are told not to list it. The login is checked by the platform-admin function; only a password hash is stored, in Supabase, never in this repo.
+
+## Training
+
+Managers build training programs in the app (Training tab): pages made of headings, text, pictures, videos, tips, numbered steps, links, and checks such as multiple choice, true or false, written answers, "I've read this" with a typed name, and practical sign-offs. Start from a template or blank, choose who it's for (everyone, by role, or picked people, per location), set a due date and pass mark, then publish. Staff get an alert, work through it on their phone, and managers see who has finished, scores, written answers and sign-offs waiting.
 
 ## On phones
 

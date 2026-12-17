@@ -15,9 +15,33 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Figtree:wght@500;600;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Figtree:wght@500;600;700&display=swap" media="print" onload="this.media=&quot;all&quot;">
-<link rel="stylesheet" href="app.css?v=c55124963a">
+<link rel="stylesheet" href="app.css?v=84b5a015c5">
+<style>
+  #splash { position: fixed; inset: 0; z-index: 9999; background: #fff; display: grid; place-items: center; transition: opacity .42s ease; }
+  #splash.sp-out { opacity: 0; pointer-events: none; }
+  #splash.sp-out .sp-mark { transform: scale(1.06); }
+  #splash .sp-mark { width: min(40vw, 172px); height: auto; margin-bottom: 7vh; overflow: hidden; transition: transform .42s ease; }
+  #splash .sp-word { position: absolute; left: 50%; bottom: calc(44px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(21vw, 82px); }
+  #splash .sp-word svg { display: block; width: 100%; height: auto; overflow: visible; }
+  #splash .sp-mark > * { transform-box: fill-box; }
+  #splash .sp-body { transform-origin: 50% 100%; animation: spRise .72s cubic-bezier(.2,.9,.25,1.12) both; }
+  #splash .sp-head { transform-origin: 50% 50%; animation: spDrop .55s cubic-bezier(.3,1.5,.5,1) both, spBob 2.6s ease-in-out 1.5s infinite; }
+  #splash .sp-c.sp-body { animation-delay: .05s; } #splash .sp-l.sp-body { animation-delay: .2s; } #splash .sp-r.sp-body { animation-delay: .28s; }
+  #splash .sp-c.sp-head { animation-delay: .42s, 1.5s; } #splash .sp-l.sp-head { animation-delay: .55s, 1.9s; } #splash .sp-r.sp-head { animation-delay: .62s, 2.3s; }
+  #splash .sp-dot { transform-box: fill-box; transform-origin: 50% 100%; animation: spDotDrop .75s linear .55s both; }
+  @keyframes spRise { from { transform: translateY(105%); } to { transform: none; } }
+  @keyframes spDrop { from { transform: translateY(-60%) scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes spBob { 0%, 100% { transform: none; } 50% { transform: translateY(-7%); } }
+  @keyframes spDotDrop { 0% { transform: translateY(-420%); opacity: 0; animation-timing-function: cubic-bezier(.55,0,1,.45); } 12% { opacity: 1; } 45% { transform: none; animation-timing-function: ease-out; } 52% { transform: scale(1.35, .65); animation-timing-function: cubic-bezier(.2,.6,.35,1); } 70% { transform: translateY(-150%) scale(.9, 1.1); animation-timing-function: cubic-bezier(.55,0,1,.45); } 86% { transform: none; } 91% { transform: scale(1.15, .85); } 100% { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { #splash *, #splash { animation: none !important; transition: none !important; } }
+</style>
 </head>
 <body>
+<div id="splash" role="img" aria-label=".INSIG Workforce is opening">
+<svg class="sp-mark" viewBox="195 252 634 508" aria-hidden="true"><path class="sp-l sp-body" d="M195 760V577.5a105 105 0 0 1 210 0V760Z" fill="#A9BCF5"/><rect class="sp-l sp-head" x="247.5" y="347.5" width="105" height="105" rx="23.1" fill="#A9BCF5"/><path class="sp-r sp-body" d="M619 760V577.5a105 105 0 0 1 210 0V760Z" fill="#A9BCF5"/><rect class="sp-r sp-head" x="671.5" y="347.5" width="105" height="105" rx="23.1" fill="#A9BCF5"/><path class="sp-c sp-body" d="M377.6 788V560a134.4 134.4 0 0 1 268.8 0V788Z" fill="#355EDC" stroke="#fff" stroke-width="28"/><rect class="sp-c sp-head" x="444.8" y="265.6" width="134.4" height="134.4" rx="29.6" fill="#355EDC" stroke="#fff" stroke-width="28"/></svg>
+<div class="sp-word"><svg viewBox="40 364 270 70" aria-hidden="true"><defs><clipPath id="spWipe"><rect x="70" y="360" width="0" height="80"><animate attributeName="width" from="0" to="245" begin="1.25s" dur="0.6s" fill="freeze" calcMode="spline" keySplines=".3 0 .2 1" keyTimes="0;1"/></rect></clipPath></defs><rect x="45.2" y="411.1" width="16.9" height="16.9" rx="3.4" class="sp-dot" fill="#355EDC"/><path clip-path="url(#spWipe)" d="M89.11440625 369.35655156250004H77.11098828125V427.99620000000004H89.11440625Z M102.9643828125 427.99620000000004H115.2432890625V401.03770390625004C115.2432890625 397.57442265625 114.88908984375 391.27754765625 114.4561796875 384.19356328125C118.0768828125 391.51368046875007 120.24143359375 395.8034265625 123.5079375 401.07705937500003L140.352078125 427.99620000000004H153.77229296875V369.35655156250004H141.49338671875V397.49571171875004C141.49338671875 401.35254765625007 141.80823046875 407.64942265625007 142.241140625 413.39532109375006C139.68303515625 407.29522343750006 137.203640625 402.84805546875003 134.88166796875 399.03057500000006L116.3452421875 369.35655156250004H102.9643828125Z M189.11035546875 428.8620203125C203.35703515625 428.8620203125 211.73975 421.97481328125 211.73975 411.30948125000003C211.73975 401.47061406250003 204.1047890625 396.43311406250007 194.22656640625 394.15049687500004L188.913578125 392.85176640625C183.9547890625 391.67110234375 179.5469765625 389.82139531250004 179.5469765625 385.45293828125006C179.5469765625 381.51739140625006 183.0102578125 378.68379765625 189.1497109375 378.68379765625C195.17109765625 378.68379765625 198.9098671875 381.39932500000003 199.34277734375 386.08262578125004H210.952640625C210.75586328125 375.77149296875007 202.25508203125 368.56944218750004 189.26777734375 368.56944218750004C176.51660546875 368.56944218750004 167.22871484375 375.65342656250004 167.22871484375 386.24004765625006C167.22871484375 394.78018437500003 173.171390625 399.77832890625007 183.08896875 402.17901250000006L189.543265625 403.79258671875004C195.91885156249998 405.36680546875004 199.65762109374998 407.2165125 199.65762109374998 411.23077031250006C199.65762109374998 415.67793828125 195.40723046875 418.70830937500006 188.9922890625 418.70830937500006C182.49863671875 418.70830937500006 177.736625 415.75664921875006 177.3430703125 409.81397343750007H165.65449609375C166.0086953125 422.28965703125004 175.02109765625 428.8620203125 189.11035546875 428.8620203125Z M235.62537109375 369.35655156250004H223.621953125V427.99620000000004H235.62537109375Z M275.44995703125 428.78330937500004C290.16890234375 428.78330937500004 300.75552343749996 419.45606328125007 300.75552343749996 404.068075V396.74795781250003H276.35513281249996V405.87842656250007H289.10630468749997C288.90952734374997 413.39532109375006 283.87202734375 418.11797734375006 275.52866796874997 418.11797734375006C266.1227109375 418.11797734375006 260.06196875 411.07334843750004 260.06196875 398.63702031250006C260.06196875 386.20069218750007 266.31948828125 379.23477421875003 275.37124609375 379.23477421875003C281.90425390625 379.23477421875003 286.31206640625 382.65870000000007 287.96499609374996 388.24717656250004H300.16519140624996C298.51226171875 376.67666875000003 288.35855078124996 368.56944218750004 275.17446875 368.56944218750004C259.747125 368.56944218750004 247.8617734375 379.74639531250006 247.8617734375 398.75508671875C247.8617734375 417.29151250000007 258.99937109374997 428.78330937500004 275.44995703125 428.78330937500004Z" fill="#141729"/></svg></div>
+</div>
+<script>(function () { var gone = false; window.__splashDone = function () { if (gone) return; gone = true; var el = document.getElementById("splash"); if (!el) return; setTimeout(function () { el.classList.add("sp-out"); setTimeout(function () { el.remove(); }, 450); }, Math.max(0, 1950 - performance.now())); }; setTimeout(window.__splashDone, 12000); })();</script>
 <div id="root"><div class="boot">Loading .INSIG Workforce…</div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -27,7 +51,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 
-<script src="app.js?v=c55124963a"></script>
+<script src="app.js?v=84b5a015c5"></script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js'));</script>
 <script>(function () {
   var el = document.querySelector('script[src^="app.js?v="]'), mine = el ? el.getAttribute('src') : '', last = 0, shown = false;
