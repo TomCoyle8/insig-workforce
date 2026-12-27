@@ -4,7 +4,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const cors = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': 'https://tomcoyle8.github.io',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
@@ -59,6 +59,7 @@ async function sendPush(sub: { endpoint: string; p256dh: string; auth: string },
 }
 // ---------- end Web Push ----------
 
+const same = (a: string, b: string) => { let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= (a.charCodeAt(i) || 0) ^ b.charCodeAt(i); return d === 0; };
 const pushHostOk = (endpoint: string) => { try { const u = new URL(endpoint); return u.protocol === 'https:' && PUSH_HOSTS.some(re => re.test(u.hostname)); } catch (_) { return false; } };
 
 Deno.serve(async req => {
@@ -94,6 +95,9 @@ Deno.serve(async req => {
     if (action === 'key') return json({ key: (await getKeys()).public_key });
 
     if (action === 'deliver') {
+      // only the database trigger knows this secret (see security.sql)
+      const { data: hook } = await admin.from('push_hook').select('secret').eq('id', 1).maybeSingle();
+      if (!hook || !same(req.headers.get('x-insig-hook') || '', hook.secret)) return json({ error: 'Not allowed.' }, 403);
       const { biz, coll, id } = body;
       if (!['notifications', 'messages'].includes(coll) || !biz || !id) return json({ error: 'Nothing to send.' }, 400);
       const { data: doc } = await admin.from('docs').select('data, updated_at, updated_by').match({ biz_id: biz, coll, id }).maybeSingle();
@@ -105,7 +109,7 @@ Deno.serve(async req => {
       if (coll === 'messages' && (d.by === 'sys' || !d.text)) return json({ sent: 0 });
       const [{ data: bizRow }, { data: members }, { data: staffDocs }, { data: locDoc }] = await Promise.all([
         admin.from('businesses').select('meta').eq('id', biz).maybeSingle(),
-        admin.from('members').select('user_id, staff_id, role').eq('biz_id', biz),
+        admin.from('members').select('user_id, staff_id, role').eq('biz_id', biz).eq('must_change', false),
         admin.from('docs').select('id, data').match({ biz_id: biz, coll: 'staff' }),
         d.loc ? admin.from('docs').select('data').match({ biz_id: biz, coll: 'locations', id: d.loc }).maybeSingle() : Promise.resolve({ data: null }),
       ]);
@@ -118,7 +122,7 @@ Deno.serve(async req => {
         who = (members || []).filter(m => aud === 'mgr' ? m.role !== 'employee' : aud === 'all' ? atLoc(m) : m.staff_id === aud);
       } else {
         type = 'chat';
-        who = (members || []).filter(m => atLoc(m) && m.staff_id !== d.by);
+        who = (members || []).filter(m => atLoc(m) && m.staff_id !== d.by && (d.ch !== 'managers' || m.role !== 'employee'));
       }
       const users = [...new Set(who.filter(m => m.user_id !== doc.updated_by).map(m => m.user_id))];
       if (!users.length) return json({ sent: 0 });
@@ -147,12 +151,16 @@ Deno.serve(async req => {
     const me = who.user.id;
 
     if (action === 'subscribe') {
+      const asCaller = createClient(url, req.headers.get('apikey') || Deno.env.get('SUPABASE_ANON_KEY') || '', { global: { headers: { Authorization: 'Bearer ' + token } }, auth: { persistSession: false, autoRefreshToken: false } });
+      const { data: passed } = await asCaller.rpc('mfa_ok');
+      if (!passed) return json({ error: 'Finish signing in first.' }, 403);
       const s = body.sub || {};
       if (!s.endpoint || !s.keys?.p256dh || !s.keys?.auth) return json({ error: 'This browser sent an incomplete subscription.' }, 400);
       if (!pushHostOk(s.endpoint)) return json({ error: 'This browser uses a push service the app does not support.' }, 400);
       const types = (Array.isArray(body.types) ? body.types : TYPES).filter((t: string) => TYPES.includes(t));
       const { error } = await admin.from('push_subs').upsert({ endpoint: s.endpoint, user_id: me, p256dh: s.keys.p256dh, auth: s.keys.auth, types, ua: String(req.headers.get('user-agent') || '').slice(0, 200), fails: 0 }, { onConflict: 'endpoint' });
-      return error ? json({ error: error.message }, 500) : json({ ok: true, types });
+      if (error) throw error;
+      return json({ ok: true, types });
     }
     if (action === 'status') {
       const { data } = await admin.from('push_subs').select('types').eq('endpoint', String(body.endpoint || '')).eq('user_id', me).maybeSingle();
@@ -161,7 +169,8 @@ Deno.serve(async req => {
     if (action === 'prefs') {
       const types = (Array.isArray(body.types) ? body.types : []).filter((t: string) => TYPES.includes(t));
       const { error } = await admin.from('push_subs').update({ types }).eq('endpoint', String(body.endpoint || '')).eq('user_id', me);
-      return error ? json({ error: error.message }, 500) : json({ ok: true, types });
+      if (error) throw error;
+      return json({ ok: true, types });
     }
     if (action === 'unsubscribe') {
       await admin.from('push_subs').delete().eq('endpoint', String(body.endpoint || '')).eq('user_id', me);
@@ -176,6 +185,6 @@ Deno.serve(async req => {
     }
     return json({ error: 'Unknown action.' }, 400);
   } catch (e) {
-    return json({ error: String((e as Error)?.message || e) }, 500);
+    console.error(e); return json({ error: 'Something went wrong. Try again.' }, 500);
   }
 });

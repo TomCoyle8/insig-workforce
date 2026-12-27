@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com 'sha256-bwR7nYkGLFZKJIOK9nS7i9YLV4wedg1vaWEayihEjWI=' 'sha256-mDmoRPDqFm/kPLnFlrebDYL2rHtNmGSqbL7mnM6quhQ=' 'sha256-7TVZQA3jhIHFiV6lTaA1pyC/z/Z2yhax7LW9yDhCYGw=' 'sha256-dr5xmsG9L1VXzt3jKDZGiJaCrJFXh1egF0TBkhK+MYU=' 'sha256-dEsUt24gcYuI/XsQT6JTGnh4+eOAmserPjtev+sEgEQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://otddjsdplvposiqsbudh.supabase.co wss://otddjsdplvposiqsbudh.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if (self !== top) { document.documentElement.style.display = 'none'; try { top.location = self.location.href; } catch (e) {} throw new Error('framed'); }
+addEventListener('DOMContentLoaded', function () { var f = document.getElementById('gfont'); if (f) f.media = 'all'; });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,8 +18,8 @@
 <title>.INSIG Workforce</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Figtree:wght@500;600;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Figtree:wght@500;600;700&display=swap" media="print" onload="this.media=&quot;all&quot;">
-<link rel="stylesheet" href="app.css?v=79c195bc9d">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Figtree:wght@500;600;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Figtree:wght@500;600;700&display=swap" media="print" id="gfont">
+<link rel="stylesheet" href="app.css?v=bc3c99871d">
 <style>
   #splash { position: fixed; inset: 0; z-index: 9999; background: #fff; display: grid; place-items: center; transition: opacity .42s ease; }
   #splash.sp-out { opacity: 0; pointer-events: none; }
@@ -44,14 +48,14 @@
 <script>(function () { var gone = false; window.__splashDone = function () { if (gone) return; gone = true; var el = document.getElementById("splash"); if (!el) return; setTimeout(function () { el.classList.add("sp-out"); setTimeout(function () { el.remove(); }, 450); }, Math.max(0, 1950 - performance.now())); }; setTimeout(window.__splashDone, 12000); })();</script>
 <div id="root"><div class="boot">Loading .INSIG Workforce…</div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="vendor/react.js?v=bc3c99871d"></script>
+<script src="vendor/react-dom.js?v=bc3c99871d"></script>
 <script>window.react = window.React;</script>
-<script src="https://unpkg.com/lucide-react@0.460.0/dist/umd/lucide-react.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="vendor/lucide.js?v=bc3c99871d"></script>
+<script src="vendor/supabase.js?v=bc3c99871d"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 
-<script src="app.js?v=79c195bc9d"></script>
+<script src="app.js?v=bc3c99871d"></script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js'));</script>
 <script>(function () {
   var el = document.querySelector('script[src^="app.js?v="]'), mine = el ? el.getAttribute('src') : '', last = 0, shown = false;

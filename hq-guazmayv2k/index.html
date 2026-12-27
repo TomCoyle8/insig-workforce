@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DSYGJ/xUCTKVqiKwVQHBM60su2WWzlyfxJGILyOL6N8=' 'sha256-9hsz2fVtP7/McJEpVCymtb4XMqQe/A0isU6Fm7Lz9oM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://otddjsdplvposiqsbudh.supabase.co; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<script>if (self !== top) { document.documentElement.style.display = 'none'; throw new Error('framed'); }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
@@ -9,7 +12,7 @@
 <link rel="icon" href="../app/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media=&quot;all&quot;">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" >
 <style>
   :root { --canvas: #F7F8FA; --line: #EAECF0; --ink: #0F172A; --body: #344054; --muted: #667085; --faint: #98A2B3; --brand: #2563EB; --brand-dark: #1D4ED8; --soft: #EFF4FF; --red: #D92D20; --red-soft: #FEF3F2; --green: #067647; --green-soft: #ECFDF3; --amber: #B54708; --amber-soft: #FFFAEB; }
   * { box-sizing: border-box; }
@@ -128,6 +131,8 @@
     <p>For the site owner only.</p>
     <div class="field"><label for="u">Username</label><input class="input" id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
     <div class="field"><label for="p">Password</label><input class="input" id="p" name="password" type="password" autocomplete="current-password" required></div>
+    <div id="setup" hidden><p style="margin:0 0 10px">Turn on two-step login. In your authenticator app, choose “Enter a setup key” and type this key, or <a id="otpLink" href="#">open it on this phone</a>.</p><div class="secret" id="otpKey" style="word-break:break-all;font-size:15px"></div></div>
+    <div class="field" id="codeField" hidden><label for="c">6-digit code</label><input class="input" id="c" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div>
     <div class="err" id="loginErr" role="alert"></div>
     <button class="btn btn-primary" style="height:44px" id="loginBtn">Log in</button>
   </form>
@@ -174,7 +179,7 @@
     var body = Object.assign({ action: action, token: state.token }, extra || {});
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
-        if (r.status === 401 && action !== 'login') { signOut('Your admin session has ended. Log in again.'); throw new Error('signed out'); }
+        if (r.status === 401 && action !== 'login' && action !== 'setupCode') { signOut('Your admin session has ended. Log in again.'); throw new Error('signed out'); }
         if (!r.ok || j.error) throw new Error(j.error || ('The server answered ' + r.status + '.'));
         return j;
       }); });
@@ -205,13 +210,20 @@
 
   // login
   function showLogin(msg) { $('app').hidden = true; $('login').hidden = false; $('loginErr').textContent = msg || ''; setTimeout(function () { $('u').focus(); }, 0); }
+  function resetLogin() { state.setup = null; $('p').value = ''; $('c').value = ''; $('c').required = false; $('codeField').hidden = true; $('setup').hidden = true; $('otpKey').textContent = ''; $('otpLink').removeAttribute('href'); }
   function signOut(msg) { state.token = null; state.data = null; sessionStorage.removeItem('insig-admin'); $('p').value = ''; showLogin(msg); }
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var b = $('loginBtn'); b.disabled = true; b.textContent = 'Checking…'; $('loginErr').textContent = '';
-    call('login', { username: $('u').value, password: $('p').value }).then(function (j) {
-      state.token = j.token; sessionStorage.setItem('insig-admin', j.token); $('p').value = ''; load();
-    }).catch(function (err) { $('loginErr').textContent = err.message; $('p').select(); })
+    var setup = state.setup, code = $('c').value;
+    call(setup ? 'setupCode' : 'login', setup ? { setup: setup, code: code } : { username: $('u').value, password: $('p').value, code: code }).then(function (j) {
+      if (j.need) {
+        $('codeField').hidden = false; $('c').required = true; $('c').value = '';
+        if (j.need === 'setup') { state.setup = j.setup; $('setup').hidden = false; $('otpKey').textContent = j.secret; $('otpLink').href = 'otpauth://totp/INSIG%20Admin?secret=' + j.secret + '&issuer=INSIG%20Admin'; }
+        $('c').focus(); return;
+      }
+      state.token = j.token; sessionStorage.setItem('insig-admin', j.token); resetLogin(); load();
+    }).catch(function (err) { $('loginErr').textContent = err.message; if ($('codeField').hidden) $('p').select(); else $('c').select(); if (/took too long|already on/.test(err.message)) resetLogin(); })
       .then(function () { b.disabled = false; b.textContent = 'Log in'; });
   });
   $('logout').addEventListener('click', function () { signOut(''); });
@@ -284,7 +296,7 @@
             '<td data-l="Created">' + esc(day(u.created_at)) + '</td>' +
             '<td data-l="Last sign-in">' + esc(ago(u.last_sign_in_at)) + '</td>' +
             '<td data-l="Status">' + (b ? '<span class="pill bad">Blocked</span>' : must ? '<span class="pill warn">Temporary password</span>' : '<span class="pill ok">Active</span>') + '</td>' +
-            '<td class="actions"><button class="btn-text" data-act="resetPw" data-id="' + esc(u.id) + '">Reset password</button><button class="btn-text" data-act="' + (b ? 'unblock' : 'block') + '" data-id="' + esc(u.id) + '">' + (b ? 'Unblock' : 'Block') + '</button><button class="btn-text danger" data-act="delUser" data-id="' + esc(u.id) + '">Delete</button></td></tr>';
+            '<td class="actions"><button class="btn-text" data-act="resetPw" data-id="' + esc(u.id) + '">Reset password</button>' + (isStaffLogin(u) ? '' : '<button class="btn-text" data-act="resetMfa" data-id="' + esc(u.id) + '">Reset two-step</button>') + '<button class="btn-text" data-act="' + (b ? 'unblock' : 'block') + '" data-id="' + esc(u.id) + '">' + (b ? 'Unblock' : 'Block') + '</button><button class="btn-text danger" data-act="delUser" data-id="' + esc(u.id) + '">Delete</button></td></tr>';
         }).join('') + '</tbody></table>';
     }
   }
@@ -346,6 +358,12 @@
       confirmSheet({ title: 'Delete ' + name + '?', danger: true, go: 'Delete business', typeToConfirm: name,
         text: 'This permanently deletes the business, its locations, team list, shifts, orders, stock and chat. Employee code logins that only belong to it are deleted too. The owner’s account stays. <b>This cannot be undone.</b>',
         run: function () { return call('deleteBusiness', { bizId: id }).then(function (r) { return name + ' deleted' + (r.removedLogins ? ', with ' + plural(r.removedLogins, 'code login') : ''); }); } });
+    },
+    resetMfa: function (id) {
+      var u = findUser(id), who = nameOf(u) || loginOf(u);
+      confirmSheet({ title: 'Reset two-step login for ' + who + '?', go: 'Reset two-step',
+        text: 'Use this if they lost the phone with their login codes. Check it is really them first. They are signed out, and can log in with just their password until they set it up again.',
+        run: function () { return call('resetMfa', { userId: id }).then(function (r) { return r.removed ? who + ' can log in with their password' : who + ' did not have two-step login on'; }); } });
     },
     resetPw: function (id) {
       var u = findUser(id), who = nameOf(u) || loginOf(u);
